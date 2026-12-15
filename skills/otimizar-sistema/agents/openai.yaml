@@ -1,0 +1,14 @@
+interface:
+  display_name: Otimização de Sistemas
+  short_description: Meça o fluxo completo e comprove ganhos de desempenho
+  default_prompt: Use $otimizar-sistema para identificar o maior gargalo do projeto,
+    otimizar o fluxo principal e comparar o antes e o depois.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

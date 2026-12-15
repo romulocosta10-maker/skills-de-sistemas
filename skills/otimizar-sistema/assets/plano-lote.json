@@ -1,0 +1,11 @@
+{
+  "cenario": "consultas-locais",
+  "ambiente": "exemplo-python",
+  "cache": "sem-indice-inicial",
+  "base": "varredura-v1",
+  "candidata": "indice-v1",
+  "entradas": ["lote-1000"],
+  "pares": 12,
+  "limite_s": 10,
+  "meta_pct": 50
+}
