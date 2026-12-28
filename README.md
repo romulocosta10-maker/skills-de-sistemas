@@ -3,7 +3,7 @@
 | Skill | Quando usar | Versão |
 | --- | --- | --- |
 | [QA Master](skills/qa-master/SKILL.md) | Testar como usuário e analista sênior, corrigir e revalidar. | 2.0.0 |
-| [Otimização de Sistemas](skills/otimizar-sistema/SKILL.md) | Encontrar gargalos e medir o ganho de desempenho. | 1.0.0 |
+| [Otimização de Sistemas](skills/otimizar-sistema/SKILL.md) | Medir o gargalo e preservar o comportamento do produto. | 2.0.0 |
 
 ## Instalação
 
@@ -30,7 +30,7 @@ O exemplo fictício tem uma jornada bloqueada e deve indicar **validação insuf
 
 ## Otimização de Sistemas
 
-Skill em português para descobrir onde um fluxo perde tempo, corrigir o maior gargalo e comprovar o resultado. A meta padrão é **reduzir em pelo menos 50% o tempo de uma operação importante para o usuário**. O relatório separa o ganho medido, a incerteza e o custo em recursos. Quando a meta fica fora de alcance, ele identifica o que ainda limita o fluxo.
+Defina o menor ganho útil para o fluxo solicitado. A skill mede antes de editar e encerra sem alterações quando faltam evidências, o problema já foi resolvido ou a complexidade supera o benefício. Uma meta percentual explícita continua válida.
 
 [Instruções da skill](skills/otimizar-sistema/SKILL.md) · [Métricas por sistema](skills/otimizar-sistema/references/medicao-por-sistema.md) · [Protocolo](skills/otimizar-sistema/references/protocolo.md) · [Comparador](skills/otimizar-sistema/references/benchmark.md)
 
@@ -51,7 +51,9 @@ Skill em português para descobrir onde um fluxo perde tempo, corrigir o maior g
 
 Uma lista que carrega mais cedo e perde registros falha na validação. Um ganho no primeiro item é reportado separadamente do tempo para completar a lista.
 
-A skill orienta testes isolados com serviços simulados. A implementação pode envolver até três agentes simultâneos, com trabalho independente e medições centralizadas. Com autorização de publicação, são permitidos até três PRs `[PERF]` por trabalho, agrupados por gargalo, sem merge nem deploy.
+Em implementação, mudanças locais de risco baixo e médio podem avançar quando isoláveis, reversíveis e testáveis. Risco alto exige aprovação específica. A skill limita o trabalho ao objetivo solicitado e a três tentativas sem ganho suficiente por causa. Se a validação falhar, desfaça só a intervenção que não se justificou e confira o estado restaurado.
+
+A QA Master, se disponível, verifica automaticamente os fluxos afetados em modo rápido e somente diagnóstico. Sem ela, faça as verificações diretamente. Use até três agentes no total contando o coordenador, com medições centralizadas e sem concorrência. A publicação autorizada pode incluir até três PRs `[PERF]` por trabalho, agrupados por gargalo, sem merge nem deploy.
 
 ### Rodar o exemplo local
 
@@ -63,7 +65,9 @@ python3 "$SKILL_DIR/scripts/benchmark.py" medir "$SKILL_DIR/assets/plano-lote.js
 python3 "$SKILL_DIR/scripts/benchmark.py" resumir "$SKILL_DIR/assets/plano-lote.json" lote.jsonl
 ```
 
-O exemplo executa 12 pares de lotes de 1.000 consultas, incluindo o custo de criar um índice. O segundo comando recalcula o resumo a partir das medições salvas. Use outro nome de saída a cada rodada. Os tempos da demonstração não estimam o ganho em outro sistema.
+O campo `meta_pct` é opcional. Para controlar picos de recursos medidos pelo adaptador, declare `limites_metricas`. Confira os alertas por entrada, o tempo somado, os percentis disponíveis e os recursos antes de decidir.
+
+O exemplo executa 12 pares de lotes de 1.000 consultas, incluindo o custo de criar um índice e uma chave duplicada para conferir a precedência. O segundo comando recalcula o resumo a partir das medições salvas. Use outro nome de saída a cada rodada. Os tempos da demonstração não estimam o ganho em outro sistema.
 
 Para medir seu fluxo, siga o [guia do adaptador](skills/otimizar-sistema/references/benchmark.md). O adaptador é código executável. Revise o arquivo, isole as dependências externas e valide o resultado de negócio antes de comparar tempos.
 
@@ -73,4 +77,4 @@ Para medir seu fluxo, siga o [guia do adaptador](skills/otimizar-sistema/referen
 python3 -B -m unittest discover -s tests -v
 ```
 
-Os testes da QA Master cobrem escopo, canais, revisão, persistência, falhas, regressões e evidências. Os testes de otimização cobrem ordem dos pares, cálculo de redução e incerteza, percentis, timeout, mudanças de plano, séries incompletas e saídas divergentes.
+Os testes da QA Master cobrem escopo, canais, revisão, persistência, falhas, regressões e evidências. Os testes de otimização cobrem ordem dos pares, cálculo de redução e incerteza, percentis, timeout, mudanças de plano, séries incompletas, saídas divergentes, regressões por entrada, tetos de recursos e equivalência com duplicatas.

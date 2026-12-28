@@ -1,8 +1,8 @@
 interface:
   display_name: Otimização de Sistemas
-  short_description: Meça o fluxo completo e comprove ganhos de desempenho
-  default_prompt: Use $otimizar-sistema para identificar o maior gargalo do projeto,
-    otimizar o fluxo principal e comparar o antes e o depois.
+  short_description: Otimize o gargalo real e confira se os fluxos foram preservados
+  default_prompt: Use $otimizar-sistema para medir o gargalo, aplicar a menor melhoria
+    segura e validar os fluxos afetados com a QA Master.
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

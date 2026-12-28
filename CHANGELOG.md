@@ -4,6 +4,13 @@ Cada skill tem sua própria numeração. As versões iniciais identificam o cont
 
 ## 2026-12-28
 
+### Otimização de Sistemas 2.0.0
+
+- Meta percentual opcional e ganho mínimo definido pelo contexto de uso.
+- Intervenções por risco, escopo limitado, até três agentes no total e três tentativas sem ganho suficiente por causa. Validação com a QA Master nos fluxos afetados e reversão seletiva.
+- Comparação por entrada, totais, alertas de piora e tetos de recursos medidos pelo adaptador.
+- Exemplo com chaves duplicadas, verificações de equivalência e novos [testes do comparador](tests/test_benchmark.py).
+
 ### QA Master 2.0.0
 
 - Primeiro uso sem pistas técnicas, cinco perspectivas, seis frentes coordenadas e revisão final em contexto limpo.

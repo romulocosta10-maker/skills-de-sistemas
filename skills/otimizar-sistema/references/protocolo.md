@@ -10,10 +10,25 @@ Preencha este registro no relatório de trabalho. Use o conjunto mínimo de cen�
 | Base | Commit, estado local relevante incluindo arquivos novos, hash da cópia de teste, modo de compilação, opções e dependências. Sem Git, use um manifesto com hashes |
 | Ambiente | CPU, memória, GPU, dispositivo, sistema, runtime, limites, origem dos dados, cache, rede simulada, concorrência e serviços locais |
 | Carga | Fixture, distribuição e volume, ordem, sementes, taxa de chegada, trabalho oferecido, janelas de aquecimento, medição e recuperação |
-| Decisão | Métrica, sentido, estimador, meta, menor efeito útil, cenários obrigatórios, amostra, ordem A/B, política de ruído, limites de regressão e de segurança |
+| Decisão | Métrica, sentido, estimador, meta se definida, menor efeito útil, cenários obrigatórios, amostra, ordem A/B, política de ruído, limites de regressão e de segurança |
 | Verificação | Comandos de testes e reprodução, cobertura relevante, saída esperada, tolerâncias, custo, falhas, cancelamento e restauração |
 
 Se for preciso instrumentar, registre a referência intacta primeiro. Prefira um observador externo. Aplique o mesmo instrumento às duas versões, quantifique sua sobrecarga e reconfirme sem o profiler. Separe tempo de compilação, preparação e limpeza do intervalo medido, salvo quando fizerem parte da ação pedida.
+
+## Preservar o comportamento e limitar o trabalho
+
+Para uma alteração pequena, use um registro curto com o fluxo, a evidência do gargalo, a hipótese, o risco, o teste que pode refutá-la e a reversão. Expanda apenas as verificações relacionadas ao risco.
+
+| Intervenção | O que conferir antes e depois |
+|---|---|
+| Trocar uma varredura por um índice | Chaves repetidas com valores diferentes, ausência, ordem, cardinalidade, custo de criação e memória |
+| Evitar renderização repetida | Estado visível, atualização posterior, foco, seleção, primeira ação útil e resposta ao usuário |
+| Reutilizar dados | Primeira carga, retorno, edição seguida de leitura, validade dos dados e separação por perfil de teste |
+| Mudar concorrência ou consulta | Ordem, duplicação, cancelamento, falha parcial, pressão sobre dependências e liberação de recursos |
+
+Em implementação, use a QA Master para o recorte afetado. Exemplo de instrução — “Faça QA rápido, somente diagnóstico, sem delegar. No ambiente de teste, compare as duas versões ao buscar uma lista, cancelar e retomar a busca. Confira quantidade, ordem, ausência de duplicação e abertura de um item. Informe evidência, falhas anteriores e bloqueios.” Adapte a missão ao produto. Separe a revisão funcional da rodada cronometrada. Não exija um parecer favorável para o produto inteiro.
+
+Mantenha um ponto de retorno antes de cada experimento. Em risco médio, ensaie a retirada da alteração em cópia isolada e repita a verificação da referência. Pare se perder a capacidade de separar seu trabalho das alterações existentes. Registre causa, tentativa, efeito e decisão sem reiniciar o contador ao trocar de agente.
 
 ## Localizar o limite real
 
@@ -45,7 +60,7 @@ Registre o motivo de qualquer ensaio relevante omitido. Se a máquina de teste f
 
 ## Entregar uma decisão reproduzível
 
-Abra com o resultado principal em uma frase. Mostre cenário e amostra, A e B com unidades, ganho e incerteza, meta e conclusão. Use uma tabela por regime quando isso evitar mistura de cargas. Em seguida, informe separadamente os demais efeitos.
+Abra com o resultado principal em uma frase. Mostre cenário e amostra, A e B com unidades, ganho e incerteza, meta quando houver e conclusão. Use uma tabela por regime quando isso evitar mistura de cargas. Em seguida, informe separadamente os demais efeitos.
 
 - Mostre o gargalo inicial, as mudanças mantidas ou descartadas e o limite atual.
 - Compare equivalência de saída, cobertura executada, testes, tipos de falha, custos e recursos. Identifique explicitamente o que ficou sem medir em produção.

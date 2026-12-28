@@ -12,6 +12,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills" / "otimizar-sistema" / "scripts"))
 import benchmark as bench
+import exemplo_lote as lote
 
 
 def plano(n=12):
@@ -115,6 +116,109 @@ class Comparador(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "timeout"):
                 bench.processar(plano(), dados, Path("exemplo.py"))
         self.assertEqual(json.loads(dados.getvalue().splitlines()[-1])["resultado"]["erro"], "timeout")
+
+    def test_sem_meta_obrigatoria(self):
+        p = plano()
+        del p["meta_pct"]
+        bench.validar(p)
+        r = bench.processar(p, arquivo(registros(p)))
+        self.assertIsNone(r["meta_pct"])
+        self.assertEqual(r["sinal_temporal"], "ganho temporal observado")
+        self.assertFalse(r["alertas"])
+
+    def test_regressao_escondida_na_mediana(self):
+        p = dict(plano(24), entradas=["a", "b", "c", "d"])
+        dados = list(registros(p))
+        for item in dados[1:]:
+            t = item["tarefa"]
+            if t["lado"] == "B" and t["entrada"] == "d":
+                item["resultado"]["tempo_ms"] = 400
+        r = bench.processar(p, arquivo(dados))
+        self.assertEqual(r["total_ms"], {"A": 2400, "B": 3120})
+        self.assertEqual(r["reducao_pareada_pct"], 60)
+        self.assertEqual(r["por_entrada"]["d"]["reducao_pareada_pct"], -300)
+        self.assertIn("revisão", r["sinal_temporal"])
+        self.assertIn("meta", r["sinal_agregado"])
+        self.assertIn("d — mediana pareada piorou", r["alertas"])
+
+    def test_regressao_local_com_total_melhor(self):
+        p = dict(plano(24), entradas=["a", "b", "c", "d"])
+        dados = list(registros(p))
+        for item in dados[1:]:
+            t = item["tarefa"]
+            if t["lado"] == "B" and t["entrada"] == "d":
+                item["resultado"]["tempo_ms"] = 110
+        r = bench.processar(p, arquivo(dados))
+        self.assertLess(r["total_ms"]["B"], r["total_ms"]["A"])
+        self.assertIn("d — tempo total aumentou", r["alertas"])
+
+    def test_inversao_por_ordem(self):
+        p = plano()
+        dados = list(registros(p))
+        for item in dados[1:]:
+            t = item["tarefa"]
+            if t["lado"] == "B" and t["par"] % 2 == 0:
+                item["resultado"]["tempo_ms"] = 110
+        r = bench.processar(p, arquivo(dados))
+        self.assertTrue(any("AB e BA" in a for a in r["alertas"]))
+
+    def test_cauda_pior_com_mediana_melhor(self):
+        p = plano(100)
+        dados = list(registros(p))
+        for item in dados[1:]:
+            if item["tarefa"]["lado"] == "B" and item["tarefa"]["par"] <= 6:
+                item["resultado"]["tempo_ms"] = 160
+        r = bench.processar(p, arquivo(dados))
+        self.assertIn("Conjunto — p95_ms aumentou", r["alertas"])
+
+    def test_estratos_pequenos(self):
+        p = dict(plano(6), entradas=["a", "b", "c"])
+        r = bench.processar(p, arquivo(registros(p)))
+        self.assertIn("revisão", r["sinal_temporal"])
+        self.assertIsNone(r["por_entrada"]["b"]["ic95_mediana_pct"])
+
+    def test_recursos_por_entrada(self):
+        p = dict(plano(), limites_metricas={"ram_mb": 200, "erros": 0})
+        dados = list(registros(p))
+        for item in dados[1:]:
+            item["resultado"]["metricas"] = {"ram_mb": 200, "erros": 0}
+        self.assertFalse(bench.processar(p, arquivo(dados))["alertas"])
+        dados[2]["resultado"]["metricas"]["ram_mb"] = 400
+        r = bench.processar(p, arquivo(dados))
+        self.assertEqual(r["picos_metricas"]["lote"]["ram_mb"], {"A": 200, "B": 400})
+        self.assertIn("revisão", r["sinal_temporal"])
+        self.assertTrue(any("ram_mb" in a for a in r["alertas"]))
+
+    def test_metrica_obrigatoria(self):
+        p = dict(plano(), limites_metricas={"ram_mb": 200})
+        for valor in ({}, {"ram_mb": True}, {"ram_mb": -2}, {"ram_mb": math.inf}):
+            dados = list(registros(p))
+            dados[1]["resultado"]["metricas"] = valor
+            with self.subTest(valor=valor), self.assertRaises(ValueError):
+                bench.processar(p, arquivo(dados))
+
+    def test_teto_invalido(self):
+        for teto in (None, True, -1, math.nan, "200"):
+            with self.subTest(teto=teto), self.assertRaises(ValueError):
+                bench.validar(dict(plano(), limites_metricas={"ram_mb": teto}))
+
+    def test_indice_respeita_primeira_ocorrencia_e_ordem(self):
+        dados = [(7, "Ana"), (8, "Lu"), (7, "Bia")]
+        for versao in ("varredura-v1", "indice-v1", "indice-v2"):
+            self.assertEqual(lote.consultar(versao, dados, [8, 7, 7]), ["Lu", "Ana", "Ana"])
+            self.assertEqual(lote.consultar(versao, [], []), [])
+            with self.assertRaises(StopIteration):
+                lote.consultar(versao, dados, [9])
+
+    def test_demonstracao_completa(self):
+        pasta = ROOT / "skills" / "otimizar-sistema"
+        p = json.loads((pasta / "assets/plano-lote.json").read_text(encoding="utf-8"))
+        bench.validar(p)
+        dados = io.StringIO()
+        r = bench.processar(p, dados, pasta / "scripts/exemplo_lote.py")
+        dados.seek(0)
+        self.assertEqual(r, bench.processar(p, dados))
+        self.assertEqual(r["pares"], 12)
 
 
 if __name__ == "__main__":

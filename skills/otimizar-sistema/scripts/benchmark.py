@@ -9,7 +9,8 @@ import sys
 from pathlib import Path
 
 CAMPOS = {"cenario", "ambiente", "cache", "base", "candidata", "entradas",
-          "pares", "limite_s", "meta_pct"}
+          "pares", "limite_s"}
+OPCIONAIS = {"meta_pct", "limites_metricas"}
 
 
 def texto(valor):
@@ -21,8 +22,9 @@ def numero(valor):
 
 
 def validar(plano):
-    if not isinstance(plano, dict) or set(plano) != CAMPOS:
-        raise ValueError("Campos exatos do plano: " + ", ".join(sorted(CAMPOS)))
+    if not isinstance(plano, dict) or not CAMPOS <= plano.keys() <= CAMPOS | OPCIONAIS:
+        raise ValueError("Campos obrigatórios: " + ", ".join(sorted(CAMPOS)) +
+                         ". Opcionais: " + ", ".join(sorted(OPCIONAIS)))
     for campo in ("cenario", "ambiente", "cache", "base", "candidata"):
         if not texto(plano[campo]):
             raise ValueError(f"Campo vazio ou inválido: {campo}")
@@ -37,8 +39,11 @@ def validar(plano):
         raise ValueError("Use pelo menos dois pares por entrada e ciclos completos.")
     if not numero(plano["limite_s"]) or plano["limite_s"] <= 0:
         raise ValueError("O limite de tempo em segundos deve ser positivo.")
-    if not numero(plano["meta_pct"]) or not 0 < plano["meta_pct"] < 100:
+    if "meta_pct" in plano and (not numero(plano["meta_pct"]) or not 0 < plano["meta_pct"] < 100):
         raise ValueError("A meta percentual deve estar entre 0 e 100, sem os extremos.")
+    limites = plano.get("limites_metricas", {})
+    if not isinstance(limites, dict) or not all(texto(k) and numero(v) and v >= 0 for k, v in limites.items()):
+        raise ValueError("Use limites_metricas com nomes e tetos numéricos não negativos.")
 
 
 def agenda(plano):
@@ -110,7 +115,7 @@ def intervalo_mediana(valores):
     return [valores[k - 1], valores[n - k]] if k else None
 
 
-def resumir(pares, meta):
+def resumir(pares, meta=None):
     a = [par["A"] for par in pares]
     b = [par["B"] for par in pares]
     ganhos = [100 * (1 - y / x) for x, y in zip(a, b)]
@@ -125,6 +130,8 @@ def resumir(pares, meta):
         sinal = "regressão temporal"
     elif ic[0] <= 0:
         sinal = "ganho inconclusivo"
+    elif meta is None:
+        sinal = "ganho temporal observado"
     elif ic[0] >= meta:
         sinal = "intervalo temporal atinge a meta"
     elif ic[1] < meta:
@@ -136,6 +143,53 @@ def resumir(pares, meta):
             "ic95_mediana_pct": ic, "meta_pct": meta, "sinal_temporal": sinal,
             "ressalva": "IC pressupõe pares independentes e comparáveis. "
                         "Confira efeito de ordem, saídas e regressões antes de decidir."}
+
+
+def comparar(plano, grupos, recursos):
+    """Preservar estratos e distinguir o sinal de tempo de uma decisão de produto."""
+    pares = [par for grupo in grupos.values() for par in grupo]
+    meta = plano.get("meta_pct")
+    geral = resumir(pares, meta)
+    alertas = []
+
+    def conferir_tempos(rotulo, resumo, amostra):
+        totais = {lado: math.fsum(p[lado] for p in amostra) for lado in ("A", "B")}
+        resumo["total_ms"] = totais
+        if totais["B"] > totais["A"]:
+            alertas.append(f"{rotulo} — tempo total aumentou")
+        if resumo["reducao_pareada_pct"] < 0:
+            alertas.append(f"{rotulo} — mediana pareada piorou")
+        for percentil in ("p95_ms", "p99_ms"):
+            if percentil in resumo["A"] and resumo["B"][percentil] > resumo["A"][percentil]:
+                alertas.append(f"{rotulo} — {percentil} aumentou")
+        ordens = resumo["por_ordem_pct"].values()
+        if min(ordens) < 0 < max(ordens):
+            alertas.append(f"{rotulo} — o sentido do ganho muda entre AB e BA")
+
+    conferir_tempos("Conjunto", geral, pares)
+    entradas = {}
+    for entrada, amostra in grupos.items():
+        resumo = resumir(amostra, meta)
+        if len(grupos) > 1:
+            conferir_tempos(entrada, resumo, amostra)
+            if resumo["ic95_mediana_pct"] is None:
+                alertas.append(f"{entrada} — amostra insuficiente para o intervalo")
+        else:
+            resumo["total_ms"] = geral["total_ms"]
+        entradas[entrada] = resumo
+
+    tetos = plano.get("limites_metricas", {})
+    for entrada, metricas in recursos.items():
+        for nome, lados in metricas.items():
+            if nome in tetos and lados["B"] > tetos[nome]:
+                alertas.append(f"{entrada} — pico de {nome} acima do teto de {tetos[nome]}")
+    geral["por_entrada"] = entradas
+    geral["picos_metricas"] = recursos
+    geral["alertas"] = alertas
+    if alertas:
+        geral["sinal_agregado"] = geral["sinal_temporal"]
+        geral["sinal_temporal"] = "revisão necessária — confira os alertas"
+    return geral
 
 
 def registrar(arquivo, linha):
@@ -156,7 +210,9 @@ def processar(plano, arquivo, adaptador=None):
         registrar(arquivo, cabecalho)
     elif ler(arquivo) != cabecalho:
         raise ValueError("O plano difere do cabeçalho gravado.")
-    pares, par = [], {}
+    grupos = {entrada: [] for entrada in plano["entradas"]}
+    recursos = {entrada: {} for entrada in grupos}
+    par = {}
     for tarefa in agenda(plano):
         if adaptador:
             resultado = medir(adaptador, tarefa, plano["limite_s"])
@@ -169,13 +225,25 @@ def processar(plano, arquivo, adaptador=None):
             assinatura = r["assinatura"]
         elif r["assinatura"] != assinatura:
             raise ValueError(f"Saídas divergentes no par {tarefa['par']}.")
-        par[tarefa["lado"]] = r["tempo_ms"]
+        entrada, lado = tarefa["entrada"], tarefa["lado"]
+        metricas = r.get("metricas", {})
+        if not isinstance(metricas, dict):
+            raise ValueError("Use um objeto em metricas.")
+        for nome in plano.get("limites_metricas", {}):
+            valor = metricas.get(nome)
+            if not numero(valor) or valor < 0:
+                raise ValueError(f"Métrica obrigatória ausente ou inválida: {nome}.")
+        for nome, valor in metricas.items():
+            if numero(valor):
+                picos = recursos[entrada].setdefault(nome, {})
+                picos[lado] = max(valor, picos.get(lado, valor))
+        par[lado] = r["tempo_ms"]
         if len(par) == 2:
-            pares.append(par)
+            grupos[entrada].append(par)
             par = {}
     if not adaptador and arquivo.read().strip():
         raise ValueError("Há observações excedentes fora do plano.")
-    return resumir(pares, plano["meta_pct"])
+    return comparar(plano, grupos, recursos)
 
 
 def main():
