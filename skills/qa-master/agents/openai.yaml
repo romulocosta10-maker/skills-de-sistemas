@@ -1,0 +1,14 @@
+interface:
+  display_name: QA Master
+  short_description: Testa jornadas reais, corrige falhas e valida a regressão
+  default_prompt: Use $qa-master para simular usuários no meu SaaS, corrigir falhas
+    reproduzíveis e verificar as correções com evidências antes de recomendar a publicação.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

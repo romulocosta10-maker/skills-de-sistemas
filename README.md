@@ -1,12 +1,25 @@
-# Otimização de Sistemas
+# Skills de Sistemas
+
+| Skill | Quando usar | Versão |
+| --- | --- | --- |
+| [QA Master](skills/qa-master/SKILL.md) | Testar jornadas reais, reproduzir falhas e validar correções. | 1.0.0 |
+| [Otimização de Sistemas](skills/otimizar-sistema/SKILL.md) | Encontrar gargalos e medir o ganho de desempenho. | 1.0.0 |
+
+## Instalação
+
+Copie a pasta inteira de cada skill desejada para `.agents/skills/` no projeto Codex. Mantenha os arquivos auxiliares nas subpastas originais. Cada skill funciona de forma independente. Consulte o [histórico de versões](CHANGELOG.md) para atualizar apenas a que mudou.
+
+## QA Master
+
+> Use $qa-master em ambiente de teste. Simule o cadastro no celular, interrompa o fluxo e retome. Verifique se o progresso foi salvo e se o cadastro aparece uma única vez. Entregue evidências e liste os passos bloqueados, sem alterar o código.
+
+Consulte os guias de [jornadas](skills/qa-master/references/jornadas.md), [desempenho](skills/qa-master/references/desempenho.md) e [parecer](skills/qa-master/references/parecer.md). O [script de resultado](skills/qa-master/scripts/resultado.py) consolida uma matriz de testes em Markdown.
+
+## Otimização de Sistemas
 
 Skill em português para descobrir onde um fluxo perde tempo, corrigir o maior gargalo e comprovar o resultado. A meta padrão é **reduzir em pelo menos 50% o tempo de uma operação importante para o usuário**. O relatório separa o ganho medido, a incerteza e o custo em recursos. Quando a meta fica fora de alcance, ele identifica o que ainda limita o fluxo.
 
 [Instruções da skill](skills/otimizar-sistema/SKILL.md) · [Métricas por sistema](skills/otimizar-sistema/references/medicao-por-sistema.md) · [Protocolo](skills/otimizar-sistema/references/protocolo.md) · [Comparador](skills/otimizar-sistema/references/benchmark.md)
-
-## Como usar
-
-Copie a pasta [otimizar-sistema](skills/otimizar-sistema) inteira para o diretório de skills do seu agente. Em um projeto Codex, use `.agents/skills/otimizar-sistema/`. Preserve as subpastas. Se a skill já estiver instalada, invoque-a diretamente.
 
 **Para implementar uma melhoria**
 
@@ -16,7 +29,7 @@ Copie a pasta [otimizar-sistema](skills/otimizar-sistema) inteira para o diretó
 
 > Use $otimizar-sistema para diagnosticar as travadas nas cenas com muitos eventos. Compare o tempo por quadro, as pausas de coleta de lixo e a atividade da GPU. Entregue o diagnóstico sem modificar o projeto.
 
-## Como a decisão é tomada
+### Como a decisão é tomada
 
 1. **Preparação** — Identifique a tecnologia, escolha o fluxo e fixe a métrica, a carga e os critérios de regressão.
 2. **Diagnóstico** — Meça a referência, trace o caminho crítico, estime o teto de ganho e priorize os gargalos.
@@ -27,7 +40,7 @@ Uma lista que carrega mais cedo e perde registros falha na validação. Um ganho
 
 A skill orienta testes isolados com serviços simulados. A implementação pode envolver até três agentes simultâneos, com trabalho independente e medições centralizadas. Com autorização de publicação, são permitidos até três PRs `[PERF]` por trabalho, agrupados por gargalo, sem merge nem deploy.
 
-## Rodar o exemplo local
+### Rodar o exemplo local
 
 O comparador opcional usa Python 3.9 ou superior, sem pacotes externos. A partir da raiz deste repositório, rode em Bash ou shell compatível.
 
@@ -41,7 +54,7 @@ O exemplo executa 12 pares de lotes de 1.000 consultas, incluindo o custo de cri
 
 Para medir seu fluxo, siga o [guia do adaptador](skills/otimizar-sistema/references/benchmark.md). O adaptador é código executável. Revise o arquivo, isole as dependências externas e valide o resultado de negócio antes de comparar tempos.
 
-## Verificar o comparador
+### Verificar o comparador
 
 ```bash
 python3 -B -m unittest discover -s tests -v
