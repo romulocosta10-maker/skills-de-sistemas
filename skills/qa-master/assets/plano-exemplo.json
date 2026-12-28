@@ -1,0 +1,30 @@
+{
+  "formato": 2,
+  "escopo": "parcial",
+  "objetivo": "Retomar uma atividade sem perder o avanço já salvo.",
+  "inventario": "Recorte de treino local. Cadastro e demais jornadas fora do escopo.",
+  "casos": [
+    {
+      "id": "ATV-01",
+      "tipo": "principal",
+      "jornada": "Concluir a primeira etapa e reabrir",
+      "perfil": "Aluno iniciante",
+      "condicao": "Atividade nova no perfil de teste",
+      "canal": "interface",
+      "essencial": true,
+      "persistencia": true,
+      "esperado": "Após reabrir, a segunda etapa está disponível e a primeira concluída."
+    },
+    {
+      "id": "ATV-02",
+      "tipo": "recuperacao",
+      "jornada": "Retomar após fechar durante a segunda etapa",
+      "perfil": "Aluno recorrente",
+      "condicao": "Primeira etapa salva",
+      "canal": "interface",
+      "essencial": true,
+      "persistencia": true,
+      "esperado": "Reabrir na segunda etapa sem repetir pontos da primeira."
+    }
+  ]
+}

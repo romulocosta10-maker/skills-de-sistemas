@@ -4,7 +4,7 @@
 
 Comece pelo objetivo de uma pessoa e por um resultado que ela consiga verificar. Descreva cada jornada como pré-condição, ações visíveis, resultado imediato, persistência após recarregar ou reabrir e efeito colateral esperado. Exemplo de critério para criar um projeto com conexão lenta — uma única linha com o nome digitado e a organização correta após recarregar. Verifique também se ainda é possível criar um segundo projeto legítimo.
 
-Use o navegador e as ferramentas de automação disponíveis no ambiente. Em projetos com Playwright, prefira localizadores por papel e nome, rótulos e asserções que esperam estados observáveis. Use relógios e dados reproduzíveis nos testes de lógica. Reserve hesitações, digitação gradual e cliques rápidos para simular comportamento. Evite esperas fixas como condição de sucesso. Registre a semente quando variar ações. Capture a tela no ponto da falha e ao repetir o caso corrigido.
+Nos produtos com tela, use o navegador ou aplicativo e as ferramentas de automação disponíveis no ambiente. Em projetos com Playwright, prefira localizadores por papel e nome, rótulos e asserções que esperam estados observáveis. Use relógios e dados reproduzíveis nos testes de lógica. Reserve hesitações, digitação gradual e cliques rápidos para simular comportamento. Evite esperas fixas como condição de sucesso. Registre a semente quando variar ações. Capture a tela no ponto da falha e ao repetir o caso corrigido.
 
 Crie contextos isolados para pessoas distintas e abas do mesmo contexto para uma única sessão. Use dados de teste exclusivos por execução. Colete erros da página, requisições que falharam e respostas HTTP de erro separadamente. Uma resposta de erro prevista só é aceitável se a interface reagir corretamente. Registre método, rota sem dados sensíveis, status e duração. Não capture cookies, cabeçalhos privados ou corpos com dados de cliente.
 
@@ -48,3 +48,16 @@ Para cobertura ampla, distribua a matriz pelos pontos de quebra reais. No mínim
 Em aplicativo desktop, cubra abrir, minimizar, retomar, fechar e reabrir, arquivos, permissões e operações em segundo plano. Identifique explicitamente o que exigiria o aplicativo instalado.
 
 Em jogo, faça uma partida do menu ao resultado, pause, retome e jogue novamente. Teste teclado, toque simultâneo, dificuldade de bots quando oferecida, poderes, colisões e picos de eventos. Em sala privada controlada, use dois clientes independentes e confira entrada, reconexão, placar, fim da partida e revanche. Meça fluidez local separada da latência de rede. Marque qualquer avanço artificial de relógio ou injeção de estado como simulação técnica.
+
+## Usar o canal que entrega valor
+
+- **Site e página de vendas.** Acompanhe a promessa da entrada até a oferta, seleção, destino e confirmação em sandbox. Confira coerência de nome, preço, itens, condições, retorno e chamadas para ação em tela pequena. Um clique não comprova conversão.
+- **Aplicativo móvel e PWA.** Teste primeira execução, permissão opcional recusada, mudança de orientação, segundo plano, retomada, offline e sincronização. Compare instalação e atualização quando cabível. Informe o que só foi emulado.
+- **Extensão.** Instale em perfil descartável, abra o painel, mude de aba, feche e reabra. Confira estado, mensagens de indisponibilidade e funcionamento após reiniciar o navegador, sem envolver dados reais.
+- **Desktop.** Acrescente instalação limpa, atualização sobre dados de teste, salvar, fechar e reabrir projetos. Verifique se cancelar uma tarefa longa permite recomeçar. Diferencie executável empacotado de prévia web.
+- **API ou biblioteca.** Parta do contrato de consumo, faça uma chamada ou importe o pacote pelo ponto de entrada público. Verifique conteúdo, tipos, resultado efetivo, erro documentado e nova chamada válida. Testes unitários internos não substituem esse uso.
+- **CLI.** Comece pela ajuda pública. Use o executável em diretório temporário. Confira saída padrão, diagnóstico, código de retorno, arquivos e comportamento após erro. Compare com nova execução em processo limpo.
+- **Automação e filas.** Dispare o evento de teste pelo mecanismo previsto. Acompanhe o ID até o destino controlado. Em ambiente isolado verifique repetição, ordem, falha parcial, retentativa e recuperação. Distingua fila vazia de efeito entregue.
+- **Outros sistemas.** Identifique a fronteira usada de fato pela pessoa ou por outro sistema. Defina uma entrada observável e um efeito verificável. Documente equipamento e dependências ausentes. Um simulador parcial não comprova funcionamento no aparelho físico.
+
+Para produtos híbridos, crie um caso por canal e ambiente relevante. Em um SaaS com API, a pessoa deve concluir pela interface. A verificação de serviço complementa esse caso. Para um produto sem tela, substitua verificações visuais inaplicáveis por clareza da documentação, feedback, diagnóstico e recuperação do canal público.

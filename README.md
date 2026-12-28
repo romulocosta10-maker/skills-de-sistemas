@@ -2,7 +2,7 @@
 
 | Skill | Quando usar | Versão |
 | --- | --- | --- |
-| [QA Master](skills/qa-master/SKILL.md) | Testar jornadas reais, reproduzir falhas e validar correções. | 1.0.0 |
+| [QA Master](skills/qa-master/SKILL.md) | Testar como usuário e analista sênior, corrigir e revalidar. | 2.0.0 |
 | [Otimização de Sistemas](skills/otimizar-sistema/SKILL.md) | Encontrar gargalos e medir o ganho de desempenho. | 1.0.0 |
 
 ## Instalação
@@ -13,7 +13,20 @@ Copie a pasta inteira de cada skill desejada para `.agents/skills/` no projeto C
 
 > Use $qa-master em ambiente de teste. Simule o cadastro no celular, interrompa o fluxo e retome. Verifique se o progresso foi salvo e se o cadastro aparece uma única vez. Entregue evidências e liste os passos bloqueados, sem alterar o código.
 
-Consulte os guias de [jornadas](skills/qa-master/references/jornadas.md), [desempenho](skills/qa-master/references/desempenho.md) e [parecer](skills/qa-master/references/parecer.md). O [script de resultado](skills/qa-master/scripts/resultado.py) consolida uma matriz de testes em Markdown.
+Comece com uma missão sem pistas do código. Percorra as perspectivas de usuário leigo, comum e avançado, engenheiro de QA e analista sênior. O modo completo é o padrão. Também é possível pedir uma verificação rápida ou aprofundada. Em QA completo com código editável, a skill corrige defeitos objetivos no escopo e separa mudanças de produto que exigem decisão.
+
+Consulte [jornadas](skills/qa-master/references/jornadas.md), [análise de produto](skills/qa-master/references/analise.md), [desempenho](skills/qa-master/references/desempenho.md) e [parecer](skills/qa-master/references/parecer.md).
+
+**Mudança de formato na V2.** O [consolidador](skills/qa-master/scripts/resultado.py) confere dois arquivos, o plano inicial e os resultados vinculados a ele. Consulte o guia de parecer para migrar matrizes antigas. Execute a demonstração com Python 3.9 ou superior, a partir da raiz do repositório.
+
+```bash
+QA=skills/qa-master
+python3 "$QA/scripts/resultado.py" --id-plano "$QA/assets/plano-exemplo.json"
+python3 "$QA/scripts/resultado.py" "$QA/assets/plano-exemplo.json" "$QA/assets/resultados-exemplo.json"
+python3 -B -m unittest discover -s tests -p 'test_qa_master.py' -v
+```
+
+O exemplo fictício tem uma jornada bloqueada e deve indicar **validação insuficiente**. O resumo confere os dados declarados. Cabe ao revisor confrontá-los com as evidências antes do parecer.
 
 ## Otimização de Sistemas
 
@@ -54,10 +67,10 @@ O exemplo executa 12 pares de lotes de 1.000 consultas, incluindo o custo de cri
 
 Para medir seu fluxo, siga o [guia do adaptador](skills/otimizar-sistema/references/benchmark.md). O adaptador é código executável. Revise o arquivo, isole as dependências externas e valide o resultado de negócio antes de comparar tempos.
 
-### Verificar o comparador
+## Verificar as duas skills
 
 ```bash
 python3 -B -m unittest discover -s tests -v
 ```
 
-Os testes cobrem ordem dos pares, cálculo de redução e incerteza, percentis, timeout, mudanças de plano, séries incompletas e saídas divergentes.
+Os testes da QA Master cobrem escopo, canais, revisão, persistência, falhas, regressões e evidências. Os testes de otimização cobrem ordem dos pares, cálculo de redução e incerteza, percentis, timeout, mudanças de plano, séries incompletas e saídas divergentes.

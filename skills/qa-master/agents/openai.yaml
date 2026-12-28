@@ -1,8 +1,7 @@
 interface:
   display_name: QA Master
-  short_description: Testa jornadas reais, corrige falhas e valida a regressão
-  default_prompt: Use $qa-master para simular usuários no meu SaaS, corrigir falhas
-    reproduzíveis e verificar as correções com evidências antes de recomendar a publicação.
+  short_description: Testa como usuário e analista sênior, corrige e revalida
+  default_prompt: "Use $qa-master para testar o produto primeiro como usuário, depois como analista sênior. Corrija defeitos objetivos no escopo e apresente evidências e riscos."
   icon_small: assets/icon.svg
   icon_large: assets/icon.svg
 policy:

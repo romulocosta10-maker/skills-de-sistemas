@@ -1,0 +1,48 @@
+{
+  "plano_sha256": "e074157db0a30cd00be4edd49a37869e957cd82b629a59ca12cfb0e2e6e1ba55",
+  "versao": "Demonstração fictícia 42",
+  "ambiente": "Exemplo ilustrativo, sem execução real",
+  "casos": [
+    {
+      "id": "ATV-01",
+      "estado": "passou",
+      "canal": "interface",
+      "metodo": "integrado",
+      "observado": "Uma etapa concluída e segunda disponível.",
+      "evidencia": "Exemplo de registro visual A1, etapa 1 de 2.",
+      "persistencia": {
+        "estado": "passou",
+        "observado": "Após reabrir, a segunda etapa permaneceu disponível.",
+        "evidencia": "Exemplo de captura A2 após reabrir."
+      },
+      "defeito": "BUG-01",
+      "gravidade": "P1",
+      "correcao": {
+        "antes": "A primeira etapa reaparecia ao reabrir.",
+        "mudanca": "Aguardar a confirmação antes de avançar.",
+        "reteste": {
+          "estado": "passou",
+          "observado": "A segunda etapa abriu nas três tentativas.",
+          "evidencia": "Exemplo de sequência T1 a T3."
+        },
+        "regressao": {
+          "estado": "passou",
+          "observado": "Outro perfil ainda inicia na primeira etapa.",
+          "evidencia": "Exemplo de captura R1, perfil vazio."
+        }
+      }
+    },
+    {
+      "id": "ATV-02",
+      "estado": "bloqueado",
+      "motivo": "Exemplo de ambiente sem reinício controlado."
+    }
+  ],
+  "revisao": {
+    "tipo": "propria",
+    "inventario_conferido": false,
+    "evidencias_conferidas": false,
+    "risco_relevante_aberto": true,
+    "registro": "Dados de demonstração. Revisão real pendente."
+  }
+}
